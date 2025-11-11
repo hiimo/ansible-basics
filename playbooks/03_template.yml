@@ -1,0 +1,28 @@
+---
+- name: "deploy website from template"
+  hosts: webservers
+  become: yes
+  vars:
+    page_title: "it college lab"
+    site_name: "ansible deployment test"
+    env: "development"
+    show_debug: true
+    services:
+
+      - { name: "web server", port: 80 }
+      - { name: "SSH", port: 22 }
+
+  tasks:
+
+    - name: "deploy html from template"
+      template:
+        src: ../templates/website.html.j2
+        dest: /var/www/html/index.html
+      notify: reload nginx
+
+  handlers:
+
+    - name: reload nginx
+      service:
+        name: nginx
+        state: reloaded

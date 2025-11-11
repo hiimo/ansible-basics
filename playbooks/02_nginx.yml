@@ -1,0 +1,45 @@
+---
+- name: "install and configure nginx"
+  hosts: webservers
+  become: yes
+
+  tasks:
+
+    - name: "update apt cache"
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+    - name: "install nginx"
+      apt:
+        name: nginx
+        state: present
+      notify: start nginx
+
+    - name: "create custom index page"
+      copy:
+        dest: /var/www/html/index.html
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title> Ansible test </title></head>
+          <body>
+             <h1> Deployed by ansible! </h1>
+             <p>Server: {{ ansible_hostname }} </p>
+             <p>IP: {{ ansible_default_ipv4.address }}</p>
+          </body>
+          </html>
+      notify: restart nginx
+
+
+  handlers:
+
+    - name: start nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted
